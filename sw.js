@@ -1,8 +1,8 @@
-const CACHE = 'treno-natal-turminha-v3-portugues';
+const CACHE = 'treno-natal-turminha-v4-graficos-premium';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './assets/icon-192.png', './assets/icon-512.png',
-  './assets/capa-premium.jpg', './assets/lili.jpg',
+  './assets/capa-premium.jpg', './assets/capa-treno-v4.jpg', './assets/fundo-vila.jpg', './assets/lili.jpg',
   './assets/voz/instrucao.mp3','./assets/voz/valendo.mp3','./assets/voz/presente.mp3',
   './assets/voz/estrela.mp3','./assets/voz/ai-cuidado.mp3','./assets/voz/ai-coracao.mp3',
   './assets/voz/fase2.mp3','./assets/voz/fase3.mp3','./assets/voz/vitoria.mp3',
