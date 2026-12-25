@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-version="2-premium">
+<html lang="pt-BR" data-version="3-portugues">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -63,7 +63,7 @@ background:linear-gradient(180deg,rgba(5,12,42,.66),rgba(5,12,42,.88));text-alig
 .small{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,rgba(22,41,110,.95),rgba(13,29,82,.95));color:var(--cream);border:1.5px solid rgba(245,205,106,.55);border-radius:15px;padding:13px 6px;font-size:15.5px;font-weight:800;cursor:pointer;touch-action:none}
 .small svg{width:19px;height:19px;flex:none}
 .small:active{transform:translateY(2px)}
-#btnInstall{background:linear-gradient(180deg,#fff7e0,#f3dfae);color:var(--ink);border-color:var(--gold)}
+#btnInstall{grid-column:span 2;background:linear-gradient(180deg,#fff7e0,#f3dfae);color:var(--ink);border-color:var(--gold)}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(5,12,42,.94);border:2px solid var(--gold2);color:var(--cream);font-weight:900;font-size:16.5px;border-radius:999px;padding:8px 18px;z-index:6;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 #toast[hidden]{display:none}
 footer{text-align:center;color:#c3cdf5;font-size:13.5px;margin-top:14px;line-height:1.55}
@@ -93,9 +93,9 @@ footer .ver{color:#8fa0e8;font-size:11.5px;letter-spacing:1px}
 <h1>Trenó de Natal da Turminha<small>TURMINHA DA MOTOQUINHA • VANDERLEI APPS</small></h1>
 </header>
 <div id="hud">
-<span class="pill"><svg><use href="#i-gift"/></svg><span><span id="gifts">0</span>/20</span></span>
-<span class="pill"><svg><use href="#i-star"/></svg><span id="score">0</span></span>
-<span class="pill" id="hearts" aria-label="vidas"></span>
+<span class="pill"><svg><use href="#i-gift"/></svg><span>Presentes <span id="gifts">0</span>/20</span></span>
+<span class="pill"><svg><use href="#i-star"/></svg><span>Pontos <span id="score">0</span></span></span>
+<span class="pill" aria-label="vidas"><span>Vidas</span><span id="hearts"></span></span>
 <span class="pill"><svg><use href="#i-flag"/></svg><span>Fase <span id="phase">1</span></span></span>
 </div>
 <div id="progress" aria-hidden="true"><div id="progressFill"></div></div>
@@ -116,13 +116,14 @@ footer .ver{color:#8fa0e8;font-size:11.5px;letter-spacing:1px}
 </div>
 </div>
 <div class="overlay center" id="pauseOv" hidden>
-<h2>Pausa</h2>
+<h2>Jogo pausado</h2>
 <p>O trenó está descansando um pouquinho sob as estrelas.</p>
 <button class="big" id="btnResume"><svg><use href="#i-play"/></svg>CONTINUAR</button>
 <button class="small" id="btnRestart2" style="padding:12px 24px"><svg><use href="#i-restart"/></svg>Começar de novo</button>
 </div>
 <div class="overlay center" id="endOv" hidden>
 <img class="hero" src="assets/capa-premium.jpg" alt="Bichinhos da Turminha comemorando">
+<div style="font-size:13px;font-weight:900;letter-spacing:2.5px;color:var(--gold2)">FIM DE JOGO</div>
 <h2 id="endTitle">Você conseguiu!</h2>
 <p id="endText"></p>
 <button class="big" id="btnAgain"><svg><use href="#i-restart"/></svg>JOGAR DE NOVO</button>
@@ -136,9 +137,11 @@ footer .ver{color:#8fa0e8;font-size:11.5px;letter-spacing:1px}
 <button class="small" id="btnPause"><svg><use href="#i-pause"/></svg><span>Pausar</span></button>
 <button class="small" id="btnRestart"><svg><use href="#i-restart"/></svg><span>Reiniciar</span></button>
 <button class="small" id="btnSound"><svg><use href="#i-sound"/></svg><span>Som ligado</span></button>
+<button class="small" id="btnMusic"><svg><use href="#i-sound"/></svg><span>Parar música</span></button>
+<button class="small" id="btnShare"><svg><use href="#i-star"/></svg><span>Compartilhar jogo</span></button>
 <button class="small" id="btnInstall"><svg><use href="#i-install"/></svg><span>Instalar jogo</span></button>
 </div>
-<footer>Jogo da Turminha da Motoquinha • Vanderlei Apps<br>Quer um jogo com o nome da sua criança? <a href="https://wa.me/5514991079747?text=Quero%20um%20jogo%20personalizado%20para%20minha%20crian%C3%A7a!" target="_blank" rel="noopener">Chama no WhatsApp (14) 99107-9747</a><br><span class="ver">EDIÇÃO PREMIUM • V2</span></footer>
+<footer>Jogo da Turminha da Motoquinha • Vanderlei Apps<br>Quer um jogo com o nome da sua criança? <a href="https://wa.me/5514991079747?text=Quero%20um%20jogo%20personalizado%20para%20minha%20crian%C3%A7a!" target="_blank" rel="noopener">Chama no WhatsApp (14) 99107-9747</a><br><span class="ver">EDIÇÃO ESPECIAL • V3</span></footer>
 </div>
 <script>
 "use strict";
@@ -148,7 +151,7 @@ const $=id=>document.getElementById(id);
 let state='menu',score=0,gifts=0,lives=3,phase=1,frame=0,invuln=0,shake=0;
 let sleigh={x:96,y:250,vy:0};
 let items=[],snow=[],starsBg=[],trees=[],houses=[],particles=[];
-let keys={up:false,down:false},dragY=null,soundOn=true,musicTimer=null,audioCtx=null;
+let keys={up:false,down:false},dragY=null,soundOn=true,musicOn=true,musicTimer=null,audioCtx=null;
 const GOAL=20;
 const liliImg=new Image();liliImg.src='assets/lili.jpg';
 for(let i=0;i<90;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.5+Math.random()*1.4});
@@ -198,7 +201,7 @@ let noteI=0;
 function startMusic(){
   stopMusic();
   musicTimer=setInterval(()=>{
-    if(state!=='playing'||!soundOn)return;
+    if(state!=='playing'||!soundOn||!musicOn)return;
     const f=MELODY[noteI%MELODY.length];noteI++;
     if(f)beep(f,.32,'triangle',.045);
   },300);
@@ -249,8 +252,8 @@ function endGame(win){
   state='end';stopMusic();pauseLabel();
   $('endTitle').textContent=win?'Feliz Natal, campeão!':'O trenó cansou!';
   $('endText').innerHTML=win
-    ?'Você entregou os <b>20 presentes</b> e fez <b>'+score+' pontos</b>! A Turminha está orgulhosa de você!'
-    :'Você entregou <b>'+gifts+' presentes</b> e fez <b>'+score+' pontos</b>. Vamos tentar de novo, piloto?';
+    ?'Você entregou os <b>20 presentes</b>!<br><b>Pontuação final: '+score+' pontos</b><br>A Turminha está orgulhosa de você!'
+    :'Você entregou <b>'+gifts+' presentes</b>.<br><b>Pontuação final: '+score+' pontos</b><br>Vamos tentar de novo, piloto?';
   $('endOv').hidden=false;
   if(win)for(let i=0;i<5;i++)burst(70+i*85,150+Math.random()*160,'#f5cd6a',18);
   say(win?'vitoria':'fim',true);sfx(win?'win':'lose');
@@ -634,6 +637,19 @@ $('btnSound').addEventListener('click',function(){
     :'<svg><use href="#i-mute"/></svg><span>Som desligado</span>';
   if(soundOn){ensureAudio();say('valendo',true);}
   else Object.values(voice).forEach(a=>{try{a.pause();}catch(e){}});
+});
+$('btnMusic').addEventListener('click',function(){
+  musicOn=!musicOn;
+  this.innerHTML=musicOn
+    ?'<svg><use href="#i-sound"/></svg><span>Parar música</span>'
+    :'<svg><use href="#i-mute"/></svg><span>Tocar música</span>';
+  toast(musicOn?'Música ligada!':'Música parada!');
+});
+$('btnShare').addEventListener('click',async()=>{
+  const url='https://vanderlei3838.github.io/jogo-treno-natal-turminha/?v=3';
+  const texto='Joga o Trenó de Natal da Turminha! Entregue os presentes com a Corujinha Lili: '+url;
+  if(navigator.share){try{await navigator.share({title:'Trenó de Natal da Turminha',text:texto,url:url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank','noopener');
 });
 // instalar
 let deferredPrompt=null;
