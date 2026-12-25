@@ -1,7 +1,8 @@
-const CACHE = 'treno-natal-turminha-v1';
+const CACHE = 'treno-natal-turminha-v2-premium';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './assets/icon-192.png', './assets/icon-512.png',
+  './assets/capa-premium.jpg', './assets/lili.jpg',
   './assets/voz/instrucao.mp3','./assets/voz/valendo.mp3','./assets/voz/presente.mp3',
   './assets/voz/estrela.mp3','./assets/voz/ai-cuidado.mp3','./assets/voz/ai-coracao.mp3',
   './assets/voz/fase2.mp3','./assets/voz/fase3.mp3','./assets/voz/vitoria.mp3',
@@ -20,16 +21,18 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  // página: rede primeiro (versão nova sempre); resto: cache primeiro
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).catch(() => caches.match('./index.html')));
-    return;
-  }
+  // rede primeiro em tudo: a versão nova sempre chega; cache só como reserva offline
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
+    fetch(e.request).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      }
       return res;
-    }).catch(() => hit))
+    }).catch(() =>
+      caches.match(e.request, { ignoreSearch: true }).then(hit =>
+        hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())
+      )
+    )
   );
 });
