@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Trenó de Natal da Turminha — Jogo Vanderlei Apps</title>
+<meta name="description" content="Pilote o trenó da Turminha da Motoquinha, entregue os presentes, pegue as estrelinhas e desvie das nuvens de neve!">
+<meta name="theme-color" content="#0a1440">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#060d33;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#wrap{max-width:520px;margin:0 auto;padding:8px 8px 14px}
+header{display:flex;align-items:center;gap:8px;padding:4px 2px 8px}
+header img{width:44px;height:44px;border-radius:12px}
+h1{font-size:19px;margin:0;line-height:1.15}
+h1 small{display:block;font-size:12px;color:#ffd75e;font-weight:700;letter-spacing:.4px}
+#hud{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.pill{background:#12206b;border:2px solid #2b3fa8;border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px}
+#stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid #ffd75e;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;height:auto;touch-action:none;background:#0a1440}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(4,8,40,.78);text-align:center;padding:18px;z-index:5}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-size:27px;color:#ffd75e;text-shadow:0 2px 0 #7a4d00}
+.overlay p{margin:0;font-size:16px;line-height:1.45;max-width:340px}
+.big{background:linear-gradient(180deg,#2fbf71,#15924e);color:#fff;border:0;border-bottom:5px solid #0b5c30;border-radius:16px;font-size:21px;font-weight:900;padding:14px 30px;cursor:pointer;touch-action:none}
+.big:active{transform:translateY(2px)}
+#controls{display:flex;gap:10px;margin-top:10px}
+.ctl{flex:1;border:0;border-radius:16px;padding:16px 0;font-size:19px;font-weight:900;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#btnUp{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-bottom:5px solid #173a8a}
+#btnDown{background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom:5px solid #92400e}
+.ctl:active{transform:translateY(2px)}
+#row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.small{flex:1;min-width:100px;background:#12206b;color:#fff;border:2px solid #2b3fa8;border-radius:14px;padding:11px 6px;font-size:15px;font-weight:800;cursor:pointer;touch-action:none}
+#btnInstall{background:linear-gradient(180deg,#e11d48,#be123c);border-color:#ffd75e}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(6,13,51,.92);border:2px solid #ffd75e;color:#fff;font-weight:900;font-size:17px;border-radius:999px;padding:7px 16px;z-index:6;white-space:nowrap}
+#toast[hidden]{display:none}
+footer{text-align:center;color:#aeb9ff;font-size:13px;margin-top:12px;line-height:1.5}
+footer a{color:#ffd75e;font-weight:800}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+<img src="assets/icon-192.png" alt="Trenó de Natal da Turminha">
+<h1>Trenó de Natal da Turminha<small>TURMINHA DA MOTOQUINHA • VANDERLEI APPS</small></h1>
+</header>
+<div id="hud">
+<span class="pill">🎁 <span id="gifts">0</span>/20</span>
+<span class="pill">⭐ <span id="score">0</span></span>
+<span class="pill" id="hearts">❤️❤️❤️</span>
+<span class="pill">Fase <span id="phase">1</span></span>
+</div>
+<div id="stage">
+<canvas id="game" width="480" height="560"></canvas>
+<div id="toast" hidden></div>
+<div class="overlay" id="menu">
+<h2>🎄 Trenó de Natal 🎄</h2>
+<p>Oi! Eu sou a <b>Corujinha Lili</b>! Pilote o trenó, pegue <b>20 presentes</b> 🎁 e as estrelinhas ⭐, e desvie das <b>nuvens de neve</b> 🌨️!</p>
+<p>Arraste o dedo ou use os botões <b>SUBIR</b> e <b>DESCER</b>.</p>
+<button class="big" id="btnPlay">▶ JOGAR</button>
+<button class="small" id="btnHow" style="flex:none;padding:11px 22px">🔊 Ouvir como joga</button>
+</div>
+<div class="overlay" id="pauseOv" hidden>
+<h2>⏸️ Pausa</h2>
+<p>O trenó está descansando um pouquinho.</p>
+<button class="big" id="btnResume">▶ CONTINUAR</button>
+<button class="small" id="btnRestart2" style="flex:none;padding:11px 22px">↻ Começar de novo</button>
+</div>
+<div class="overlay" id="endOv" hidden>
+<h2 id="endTitle">🎉 Você conseguiu!</h2>
+<p id="endText"></p>
+<button class="big" id="btnAgain">↻ JOGAR DE NOVO</button>
+</div>
+</div>
+<div id="controls">
+<button class="ctl" id="btnUp">⬆ SUBIR</button>
+<button class="ctl" id="btnDown">⬇ DESCER</button>
+</div>
+<div id="row">
+<button class="small" id="btnPause">⏸️ Pausar</button>
+<button class="small" id="btnSound">🔊 Som ligado</button>
+<button class="small" id="btnInstall">📲 Instalar jogo</button>
+</div>
+<footer>Jogo da Turminha da Motoquinha • Vanderlei Apps<br>Quer um jogo com o nome da sua criança? <a href="https://wa.me/5514991079747?text=Quero%20um%20jogo%20personalizado%20para%20minha%20crian%C3%A7a!" target="_blank" rel="noopener">Chama no WhatsApp (14) 99107-9747</a></footer>
+</div>
+<script>
+"use strict";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=480,H=560;
+const $=id=>document.getElementById(id);
+let state='menu',score=0,gifts=0,lives=3,phase=1,frame=0,invuln=0,shake=0;
+let sleigh={x:80,y:250,vy:0};
+let items=[],snow=[],starsBg=[],trees=[];
+let keys={up:false,down:false},dragY=null,soundOn=true,musicTimer=null,audioCtx=null;
+const GOAL=20;
+for(let i=0;i<90;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.5+Math.random()*1.4});
+for(let i=0;i<60;i++)starsBg.push({x:Math.random()*W,y:Math.random()*300,r:Math.random()*1.8+.6,tw:Math.random()*6.28});
+for(let i=0;i<7;i++)trees.push({x:i*80+20,h:60+Math.random()*50});
+const voice={};
+['instrucao','valendo','presente','estrela','ai-cuidado','ai-coracao','fase2','fase3','vitoria','fim','pausa','vida-extra','dez','turbo'].forEach(n=>{
+  const a=new Audio('assets/voz/'+n+'.mp3');a.preload='auto';voice[n]=a;
+});
+let lastVoice=0;
+function say(name,force){
+  if(!soundOn)return;
+  const now=Date.now();
+  if(!force&&now-lastVoice<1400)return;
+  lastVoice=now;
+  try{const a=voice[name];if(a){a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
+}
+function ensureAudio(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+  }catch(e){}
+}
+function beep(freq,dur,type,vol,when){
+  if(!soundOn||!audioCtx)return;
+  try{
+    const t=audioCtx.currentTime+(when||0);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function sfx(kind){
+  ensureAudio();
+  if(kind==='gift'){beep(880,.14,'triangle',.14);beep(1174,.18,'triangle',.14,.09);beep(1568,.24,'triangle',.12,.18);}
+  else if(kind==='star'){beep(1568,.12,'sine',.12);beep(2093,.2,'sine',.1,.07);}
+  else if(kind==='hit'){beep(220,.3,'sawtooth',.1);beep(160,.35,'sawtooth',.09,.1);}
+  else if(kind==='heart'){beep(1046,.15,'triangle',.13);beep(1318,.22,'triangle',.13,.1);}
+  else if(kind==='win'){[523,659,784,1046,784,1046].forEach((f,i)=>beep(f,.28,'triangle',.13,i*.16));}
+  else if(kind==='lose'){[392,330,262].forEach((f,i)=>beep(f,.32,'triangle',.11,i*.2));}
+}
+// musiquinha natalina original (sininhos)
+const MELODY=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,698,698,698,698,698,659,659,659,659,587,587,659,587,0,784,0];
+let noteI=0;
+function startMusic(){
+  stopMusic();
+  musicTimer=setInterval(()=>{
+    if(state!=='playing'||!soundOn)return;
+    const f=MELODY[noteI%MELODY.length];noteI++;
+    if(f)beep(f,.32,'triangle',.045);
+  },300);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function toast(txt){
+  const t=$('toast');t.textContent=txt;t.hidden=false;
+  clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true;},1700);
+}
+function hud(){
+  $('gifts').textContent=gifts;$('score').textContent=score;$('phase').textContent=phase;
+  $('hearts').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives));
+}
+function reset(){
+  score=0;gifts=0;lives=3;phase=1;frame=0;invuln=0;items=[];
+  sleigh={x:80,y:250,vy:0};hud();
+}
+function speed(){return 3.2+(phase-1)*1.3;}
+function spawn(){
+  const r=Math.random();
+  const y=50+Math.random()*400;
+  if(r<.42)items.push({type:'gift',x:W+40,y:y,r:24,emoji:'🎁'});
+  else if(r<.72)items.push({type:'star',x:W+40,y:y,r:20,emoji:'⭐'});
+  else if(r<.95)items.push({type:'cloud',x:W+50,y:y,r:30,emoji:'🌨️'});
+  else items.push({type:'heart',x:W+40,y:y,r:20,emoji:'💚'});
+}
+function startGame(){
+  ensureAudio();reset();state='playing';
+  $('menu').hidden=true;$('endOv').hidden=true;$('pauseOv').hidden=true;
+  say('valendo',true);startMusic();toast('🎄 Valendo, piloto!');
+}
+function endGame(win){
+  state='end';stopMusic();
+  $('endTitle').textContent=win?'🎉 Feliz Natal, campeão!':'🛷 O trenó cansou!';
+  $('endText').innerHTML=win
+    ?'Você entregou os <b>20 presentes</b> e fez <b>'+score+' pontos</b>! A Turminha está orgulhosa de você! 🎁⭐'
+    :'Você entregou <b>'+gifts+' presentes</b> e fez <b>'+score+' pontos</b>. Vamos tentar de novo, piloto?';
+  $('endOv').hidden=false;
+  say(win?'vitoria':'fim',true);sfx(win?'win':'lose');
+}
+function pauseGame(){
+  if(state==='playing'){state='paused';$('pauseOv').hidden=false;say('pausa',true);}
+  else if(state==='paused'){state='playing';$('pauseOv').hidden=true;}
+}
+function update(){
+  frame++;
+  snow.forEach(s=>{s.y+=s.s;s.x-=s.s*.6;if(s.y>H){s.y=-4;s.x=Math.random()*W;}if(s.x<-4)s.x=W+4;});
+  if(state!=='playing')return;
+  // movimento do trenó
+  if(dragY!==null){
+    sleigh.y+=(dragY-sleigh.y)*.22;
+  }else{
+    if(keys.up)sleigh.vy-=.55;
+    if(keys.down)sleigh.vy+=.55;
+    sleigh.vy*=.86;sleigh.y+=sleigh.vy;
+  }
+  sleigh.y=Math.max(46,Math.min(H-110,sleigh.y));
+  trees.forEach(t=>{t.x-=speed()*.55;if(t.x<-60){t.x=W+40;t.h=60+Math.random()*50;}});
+  if(frame%52===0)spawn();
+  if(invuln>0)invuln--;
+  if(shake>0)shake--;
+  const sp=speed();
+  items=items.filter(it=>{
+    it.x-=sp;
+    if(it.x<-60)return false;
+    const dx=it.x-sleigh.x,dy=it.y-sleigh.y;
+    if(Math.hypot(dx,dy)<it.r+34){
+      if(it.type==='gift'){
+        gifts++;score+=10;sfx('gift');toast('🎁 Presente entregue! '+gifts+'/20');
+        if(gifts===10)say('dez',true);
+        else if(gifts%4===0)say('presente');
+        const newPhase=gifts>=14?3:(gifts>=7?2:1);
+        if(newPhase>phase){phase=newPhase;say(phase===2?'fase2':'fase3',true);toast('🚀 Fase '+phase+'! Mais rápido!');}
+        hud();
+        if(gifts>=GOAL){endGame(true);}
+        return false;
+      }
+      if(it.type==='star'){score+=5;sfx('star');if(score%25===0)say('estrela');hud();return false;}
+      if(it.type==='heart'){
+        if(lives<3){lives++;toast('💚 Vida extra!');}else{score+=15;toast('💚 +15 pontos!');}
+        sfx('heart');say('vida-extra');hud();return false;
+      }
+      if(it.type==='cloud'){
+        if(invuln>0)return true;
+        lives--;invuln=90;shake=14;sfx('hit');hud();
+        toast('🌨️ Ai! Nuvem de neve!');
+        say(lives===1?'ai-coracao':'ai-cuidado',true);
+        if(lives<=0){endGame(false);}
+        return false;
+      }
+    }
+    return true;
+  });
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#060d33');g.addColorStop(.65,'#122a7a');g.addColorStop(1,'#1d3fa0');
+  ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+  // lua
+  ctx.fillStyle='#ffe696';ctx.beginPath();ctx.arc(420,64,30,0,6.29);ctx.fill();
+  ctx.fillStyle='#0a1a5e';ctx.beginPath();ctx.arc(406,54,26,0,6.29);ctx.fill();
+  // estrelas do céu
+  starsBg.forEach(s=>{
+    ctx.globalAlpha=.55+.45*Math.sin(frame*.05+s.tw);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  // chão de neve
+  ctx.fillStyle='#eef6ff';ctx.beginPath();
+  ctx.moveTo(0,H-64);
+  for(let x=0;x<=W;x+=40)ctx.lineTo(x,H-64+Math.sin((x+frame*2)*.02)*7);
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  // pinheiros
+  trees.forEach(t=>{
+    const base=H-40;
+    ctx.fillStyle='#7a4a21';ctx.fillRect(t.x-4,base-14,8,16);
+    ctx.fillStyle='#14854a';
+    for(let i=0;i<3;i++){
+      const w=t.h*(0.62-i*0.15),y=base-12-i*t.h*.3;
+      ctx.beginPath();ctx.moveTo(t.x-w/2,y);ctx.lineTo(t.x+w/2,y);ctx.lineTo(t.x,y-t.h*.42);ctx.closePath();ctx.fill();
+    }
+    ctx.font='14px serif';ctx.textAlign='center';ctx.fillText('⭐',t.x,base-t.h-16);
+  });
+  // itens
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  items.forEach(it=>{
+    const bob=Math.sin((frame+it.x)*.08)*4;
+    ctx.font=(it.type==='cloud'?54:42)+'px serif';
+    ctx.fillText(it.emoji,it.x,it.y+bob);
+  });
+  // trenó com a Lili
+  const bobY=Math.sin(frame*.09)*4;
+  ctx.save();
+  ctx.translate(sleigh.x,sleigh.y+bobY);
+  ctx.rotate(Math.max(-.22,Math.min(.22,sleigh.vy*.03)));
+  if(invuln>0&&Math.floor(frame/4)%2===0)ctx.globalAlpha=.35;
+  ctx.font='64px serif';ctx.fillText('🛷',0,6);
+  ctx.font='40px serif';ctx.fillText('🦉',-6,-34);
+  ctx.font='26px serif';ctx.fillText('🎁',-38,-16);
+  ctx.restore();
+  // neve caindo
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  snow.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();});
+  ctx.restore();
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+hud();loop();
+// controles: ação ANTES do áudio, touch-action none
+function bindHold(el,prop){
+  const on=e=>{e.preventDefault();keys[prop]=true;ensureAudio();};
+  const off=e=>{e.preventDefault();keys[prop]=false;};
+  el.addEventListener('pointerdown',on);
+  el.addEventListener('pointerup',off);
+  el.addEventListener('pointerleave',off);
+  el.addEventListener('pointercancel',off);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+bindHold($('btnUp'),'up');bindHold($('btnDown'),'down');
+function stagePos(e){
+  const r=cv.getBoundingClientRect();
+  return (e.clientY-r.top)*(H/r.height);
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();dragY=stagePos(e);ensureAudio();});
+cv.addEventListener('pointermove',e=>{if(dragY!==null)dragY=stagePos(e);});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{dragY=null;}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp')keys.up=true;
+  if(e.key==='ArrowDown')keys.down=true;
+  if(e.key===' '){e.preventDefault();if(state==='menu'||state==='end')startGame();else pauseGame();}
+});
+document.addEventListener('keyup',e=>{
+  if(e.key==='ArrowUp')keys.up=false;
+  if(e.key==='ArrowDown')keys.down=false;
+});
+$('btnPlay').addEventListener('click',startGame);
+$('btnAgain').addEventListener('click',startGame);
+$('btnRestart2').addEventListener('click',startGame);
+$('btnResume').addEventListener('click',pauseGame);
+$('btnPause').addEventListener('click',()=>{ensureAudio();pauseGame();});
+$('btnHow').addEventListener('click',()=>{ensureAudio();say('instrucao',true);});
+$('btnSound').addEventListener('click',function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?'🔊 Som ligado':'🔇 Som desligado';
+  if(soundOn){ensureAudio();say('valendo',true);}
+  else Object.values(voice).forEach(a=>{try{a.pause();}catch(e){}});
+});
+// instalar
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+$('btnInstall').addEventListener('click',async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    try{await deferredPrompt.userChoice;}catch(e){}
+    deferredPrompt=null;
+  }else{
+    toast('📲 Toque em ⋮ e depois em Instalar');
+    alert('Para instalar: toque nos três pontinhos ⋮ do navegador e depois em "Instalar aplicativo" ou "Adicionar à tela inicial".');
+  }
+});
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+// gancho de teste (não atrapalha o jogo)
+window.__treno={start:startGame,get state(){return state;},get gifts(){return gifts;},get lives(){return lives;},get score(){return score;},
+  spawnGift(){items.push({type:'gift',x:sleigh.x,y:sleigh.y,r:24,emoji:'🎁'});},
+  spawnCloud(){items.push({type:'cloud',x:sleigh.x,y:sleigh.y,r:30,emoji:'🌨️'});},
+  setY(y){sleigh.y=y;},pause:pauseGame};
+</script>
+</body>
+</html>
