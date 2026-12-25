@@ -1,4 +1,4 @@
-const CACHE = 'treno-natal-turminha-v2-premium';
+const CACHE = 'treno-natal-turminha-v3-portugues';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './assets/icon-192.png', './assets/icon-512.png',
